@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#14161f" />
+    <meta
+      name="description"
+      content="Sunset Redline — Retro pixelated 2.5D vertical mobile traffic racing game with virtual handheld gamepad, track mini-map, Race & Endless modes, and Web Audio synthwave soundscape."
+    />
+    <title>SUNSET REDLINE — Retro 2.5D Traffic Racer</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main class="desk-stage">
+      <div class="handheld-shell" id="handheld-shell">
+        <!-- UPPER HALF (~52%): 2.5D PIXEL VIEWPORT -->
+        <section class="viewport-bezel" aria-label="Game screen">
+          <div class="bezel-header">
+            <span class="power-led" aria-hidden="true"></span>
+            <span class="brand-mark">SUNSET REDLINE</span>
+            <span class="model-tag">16-BIT 2.5D</span>
+          </div>
+
+          <div class="viewport-shell crt-on" id="viewport-shell">
+            <canvas id="game-canvas" width="256" height="224" aria-label="2.5D racing viewport"></canvas>
+
+            <!-- TITLE OVERLAY -->
+            <div class="screen-overlay" id="overlay-title">
+              <div class="title-card">
+                <p class="title-kicker">COASTAL NIGHT EXPRESSWAY</p>
+                <h1 class="game-title">SUNSET<br /><span>REDLINE</span></h1>
+                <p class="title-sub">Weave heavy traffic • Draft for Nitro • Beat the clock</p>
+
+                <div class="mode-actions">
+                  <button type="button" class="arcade-btn primary" id="btn-start-race">
+                    <span class="btn-main">RACE MODE</span>
+                    <span class="btn-note">12 Racers • 4 Zones • Checkpoints</span>
+                  </button>
+                  <button type="button" class="arcade-btn secondary" id="btn-start-endless">
+                    <span class="btn-main">ENDLESS HIGHWAY</span>
+                    <span class="btn-note">Infinite Traffic • Climb Ranks</span>
+                  </button>
+                </div>
+
+                <div class="records-strip">
+                  <div class="rec-item">
+                    <span class="rec-lbl">BEST RACE</span>
+                    <span class="rec-val" id="rec-race">NO RUN YET</span>
+                  </div>
+                  <div class="rec-item">
+                    <span class="rec-lbl">BEST ENDLESS</span>
+                    <span class="rec-val" id="rec-endless">NO RUN YET</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PAUSE OVERLAY -->
+            <div class="screen-overlay is-hidden" id="overlay-pause">
+              <div class="modal-card">
+                <h2 class="modal-title">PAUSED</h2>
+                <div class="modal-actions">
+                  <button type="button" class="arcade-btn primary" id="btn-resume">RESUME</button>
+                  <button type="button" class="arcade-btn secondary" id="btn-restart-pause">RESTART</button>
+                  <button type="button" class="arcade-btn ghost" id="btn-menu-pause">TITLE MENU</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- FINISH / GAME OVER OVERLAY -->
+            <div class="screen-overlay is-hidden" id="overlay-result">
+              <div class="modal-card result-card">
+                <div class="record-badge is-hidden" id="res-badge">★ NEW PERSONAL BEST ★</div>
+                <h2 class="result-title" id="res-title">1ST PLACE VICTORY!</h2>
+                <p class="result-sub" id="res-sub">KING OF THE MIDNIGHT EXPRESSWAY</p>
+
+                <div class="result-grid">
+                  <div class="res-cell">
+                    <span class="res-lbl" id="res-stat1-label">FINISH TIME</span>
+                    <span class="res-val" id="res-stat1-val">1:32.4</span>
+                  </div>
+                  <div class="res-cell">
+                    <span class="res-lbl" id="res-stat2-label">FINAL PLACE</span>
+                    <span class="res-val" id="res-stat2-val">1 / 12</span>
+                  </div>
+                  <div class="res-cell">
+                    <span class="res-lbl">SCORE</span>
+                    <span class="res-val" id="res-stat3-val">0</span>
+                  </div>
+                  <div class="res-cell">
+                    <span class="res-lbl">NEAR MISSES</span>
+                    <span class="res-val" id="res-stat4-val">0</span>
+                  </div>
+                </div>
+
+                <div class="modal-actions">
+                  <button type="button" class="arcade-btn primary" id="btn-play-again">RACE AGAIN</button>
+                  <div class="modal-row">
+                    <button type="button" class="arcade-btn secondary" id="btn-switch-mode">TRY ENDLESS</button>
+                    <button type="button" class="arcade-btn ghost" id="btn-menu-result">TITLE</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MIDDLE TELEMETRY STRIP (~16%): MINI-MAP, KM/H SPEED, TIME LEFT & LEADERBOARD PLACE -->
+        <section class="telemetry-strip" aria-label="Race telemetry">
+          <!-- LEFT: Track-Route Mini-Map -->
+          <div class="tele-panel map-panel">
+            <canvas id="minimap-canvas" width="96" height="68" aria-label="Track route mini-map"></canvas>
+          </div>
+
+          <!-- CENTER: Digital KM/H Speedometer + RPM + Nitro -->
+          <div class="tele-panel speed-panel">
+            <div class="speed-top">
+              <span class="speed-num" id="hud-speed">000</span>
+              <div class="speed-meta">
+                <span class="speed-unit">KM/H</span>
+                <span class="gear-tag" id="hud-gear">G1</span>
+              </div>
+            </div>
+            <div class="rpm-bar" id="hud-rpm" aria-label="RPM">
+              <span class="rpm-seg"></span>
+              <span class="rpm-seg"></span>
+              <span class="rpm-seg"></span>
+              <span class="rpm-seg"></span>
+              <span class="rpm-seg"></span>
+              <span class="rpm-seg"></span>
+              <span class="rpm-seg warn"></span>
+              <span class="rpm-seg warn"></span>
+              <span class="rpm-seg red"></span>
+              <span class="rpm-seg red"></span>
+            </div>
+            <div class="nitro-row">
+              <span class="nitro-lbl" id="hud-nitro-label">NITRO</span>
+              <div class="nitro-track">
+                <div class="nitro-fill" id="hud-nitro-fill" style="width: 45%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: Time Left & Leaderboard Place -->
+          <div class="tele-panel status-panel">
+            <div class="status-row">
+              <span class="status-lbl">TIME</span>
+              <span class="status-val time-val" id="hud-time">38.0</span>
+            </div>
+            <div class="status-row">
+              <span class="status-lbl" id="hud-place-label">PLACE</span>
+              <span class="status-val place-val" id="hud-place">12/12</span>
+            </div>
+            <div class="status-sub" id="hud-sub-metric">0% STAGE</div>
+          </div>
+        </section>
+
+        <!-- LOWER DECK (~32%): RETRO HANDHELD VIRTUAL GAMEPAD -->
+        <section class="gamepad-deck" aria-label="Virtual gamepad controls">
+          <!-- Slim Handheld Utility Switches -->
+          <div class="utility-row">
+            <button type="button" class="util-btn" id="toggle-auto" title="Toggle Auto-Accelerate">
+              <span class="util-led"></span>AUTO
+            </button>
+            <button type="button" class="util-btn is-on" id="toggle-sfx" title="Toggle Sound Effects">
+              <span class="util-led"></span>SFX
+            </button>
+            <button type="button" class="util-btn is-on" id="toggle-bgm" title="Toggle Synthwave Music">
+              <span class="util-led"></span>BGM
+            </button>
+            <button type="button" class="util-btn is-on" id="toggle-crt" title="Toggle Retro CRT Scanlines">
+              <span class="util-led"></span>CRT
+            </button>
+            <button type="button" class="util-btn" id="btn-pause" title="Pause Game">
+              PAUSE
+            </button>
+          </div>
+
+          <!-- Main Ergonomic Left/Right Thumb Controls -->
+          <div class="controls-main">
+            <!-- LEFT: Slideable D-Pad Steering Rocker -->
+            <div class="dpad-cluster">
+              <div class="dpad-well" id="dpad-zone" role="group" aria-label="Steering pad">
+                <div class="dpad-btn dpad-left" id="btn-left" aria-label="Steer Left">
+                  <span class="arrow-glyph">◀</span>
+                </div>
+                <div class="dpad-pivot" aria-hidden="true"></div>
+                <div class="dpad-btn dpad-right" id="btn-right" aria-label="Steer Right">
+                  <span class="arrow-glyph">▶</span>
+                </div>
+              </div>
+              <span class="pad-caption">STEER</span>
+            </div>
+
+            <!-- Subtle Center Speaker Slits -->
+            <div class="speaker-grill" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+
+            <!-- RIGHT: Tactile BOOST, BRK, GAS Buttons -->
+            <div class="action-cluster">
+              <button type="button" class="pad-btn btn-boost" id="btn-boost" aria-label="Nitro Boost">
+                <span class="pad-key">N2O</span>
+                <span class="pad-sub">BOOST</span>
+              </button>
+              <div class="pedal-row">
+                <button type="button" class="pad-btn btn-brake" id="btn-brake" aria-label="Brake">
+                  <span class="pad-key">BRK</span>
+                </button>
+                <button type="button" class="pad-btn btn-gas" id="btn-gas" aria-label="Gas">
+                  <span class="pad-key">GAS</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="desktop-hint" aria-label="Keyboard controls">
+        <span><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> Steer</span>
+        <span><kbd>↑</kbd> / <kbd>W</kbd> Gas</span>
+        <span><kbd>↓</kbd> / <kbd>S</kbd> Brake</span>
+        <span><kbd>SPACE</kbd> Nitro Boost</span>
+        <span><kbd>P</kbd> Pause</span>
+      </footer>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

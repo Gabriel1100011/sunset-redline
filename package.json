@@ -1,0 +1,18 @@
+{
+  "name": "sunset-redline",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Retro pixelated 2.5D mobile vertical traffic racing game with handheld deck controls",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "build:single": "tsc --noEmit && vite build --config vite.single.config.ts",
+    "preview": "vite preview --host"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.0",
+    "vite": "^6.2.0",
+    "vite-plugin-singlefile": "^2.2.0"
+  }
+}
