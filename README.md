@@ -1,39 +1,41 @@
 # SUNSET REDLINE
 
-Retro pixelated 2.5D vertical mobile traffic racing arcade game built with HTML5 Canvas, TypeScript, Vite, and Web Audio synthesis.
+Retro pixelated 2.5D vertical mobile traffic racing arcade game powered by **Flutter 3.50 + Flame Engine (Dart)** with GPU-batched Impeller rendering, multi-touch 0ms handheld controls, and Web deployment.
 
-## Play Online
+## Play Online & Mobile
 
-Live on GitHub Pages: **https://gabriel1100011.github.io/sunset-redline/**
+- **Play Live (Flutter Web):** **https://gabriel1100011.github.io/sunset-redline/**
+- **Android APK:** Built automatically on GitHub Actions (`sunset-redline-android-apk` artifact) or locally via `flutter build apk --release`.
 
-## Features
+## Monorepo Layout
 
-- **Classic 16-Bit 2.5D Pseudo-3D Road Engine** — Sweeping curves, rolling hills, parallax sunset-to-midnight coastal skyline, suspension bridge towers, neon tunnel arches, and crisp procedural pixel-art sprites.
-- **Vertical Retro Handheld Layout**
-  - **Upper Half (~52%):** Crisp pixelated 2.5D viewport with optional CRT scanline toggle.
-  - **Middle Telemetry Strip:** Track-route mini-map (full stage spline in Race Mode, scrolling forward radar in Endless Mode), digital `km/h` speedometer + segmented RPM tachometer + Nitro meter, countdown **Time Left**, and **Leaderboard Place / Rank**.
-  - **Lower Deck:** Tactile multi-touch virtual gamepad with slideable Left/Right steering D-pad, Gas, Brake, Boost, plus Auto-Gas / SFX / BGM / CRT / Pause switches.
-- **Two Arcade Modes**
-  - **Race Mode:** Battle 11 rival racers across 4 seamlessly transitioning dusk-to-midnight zones (`Sunset Coast` → `Twilight Bay` → `Neon Tunnel` → `Midnight City`), hit checkpoints to extend the timer, and fight for 1st place.
-  - **Endless Highway:** Infinite procedural highway with escalating traffic, checkpoints, and rival overtakes to climb the endless rank leaderboard.
-- **Weaving Risk-Reward Loop:** Near-miss combos and slipstream drafting charge your **Nitro** bar for 365 km/h bursts with neon exhaust flames.
-- **Procedural Web Audio Soundscape:** Dynamic 5-gear chiptune engine synthesizer, tire screech, near-miss chimes, collision crunch, checkpoint fanfare, and toggleable 16-bit synthwave BGM.
+- `flutter/` — Primary mobile-optimized **Flutter + Flame** app (Android, iOS-ready, and Flutter Web):
+  - **GPU-Batched 2.5D Road Engine:** Pre-allocated `Float32List`/`Int32List` buffers via `Canvas.drawVertices` + single baked `512×256` RGBA pixel-art sprite atlas rendered via `Canvas.drawRawAtlas` (`FilterQuality.none`).
+  - **GLSL Fragment Shader (`shaders/crt.frag`):** Hardware-accelerated retro CRT scanlines, aperture grille tint, and curved vignette toggleable in-game.
+  - **Flame Particles & Overlays:** Native `ParticleSystemComponent` bursts for collisions, off-road gravel, and Power Drift tire sparks, plus Flame `overlayBuilderMap` modals.
+  - **0ms Multi-Touch Handheld Deck:** Raw `Listener` pointer-ID tracking for simultaneous slideable Left/Right D-pad steering, `GAS`, `BRK / DRIFT`, `N2O BOOST`, and utility switches (`AUTO`, `SFX`, `BGM`, `CRT`, `PAUSE`).
+  - **Power Drift & Rival Proximity Radar:** Brake+steer (or carve hard into corners) to Power Drift with spark showers, reduced outward pull, extra turn-in grip, `+N2O` recharge, and an exit `DRIFT BOOST!`. Rivals show distance badges (`#3 42m`) ahead and a pulsing rearview threat indicator (`▲ #5 14m`) when closing from behind.
+  - **Procedural Retro Audio & Native Haptics:** 134 BPM synthwave BGM, pitch-modulated 5-gear engine loop, tire screech, and arcade SFX (`assets/audio/*.wav`, generated via `tool/generate_audio.dart`) paired with mobile `HapticFeedback`.
+- `legacy-web/` — Original Vite + TypeScript HTML5 Canvas prototype preserved intact.
 
 ## Controls
 
-| Action | Mobile Virtual Gamepad | Desktop Keyboard |
+| Action | Mobile Virtual Gamepad | Desktop Keyboard (Web) |
 | --- | --- | --- |
 | Steer Left / Right | Left D-pad (tap or slide thumb) | `←` / `→` or `A` / `D` |
 | Accelerate | `GAS` button (or toggle `AUTO`) | `↑` or `W` |
-| Brake | `BRK` button | `↓` or `S` |
+| Brake / Power Drift | `BRK` button (`BRK` + steer in curve) | `↓` or `S` |
 | Nitro Boost | `N2O BOOST` button | `Space`, `Shift`, `X`, or `Z` |
 | Pause | `PAUSE` switch | `P` or `Esc` |
 
-## Development
+## Build & Run (`flutter/`)
 
 ```bash
-npm install
-npm run dev          # Local dev server
-npm run build        # Production build (dist/)
-npm run build:single # Self-contained single HTML build (dist-single/index.html)
+cd flutter
+flutter pub get
+dart run tool/generate_audio.dart   # Regenerate procedural retro WAV assets
+flutter analyze
+flutter test
+flutter build apk --release         # Android APK -> build/app/outputs/flutter-apk/app-release.apk
+flutter build web --release --base-href /sunset-redline/ --no-web-resources-cdn
 ```

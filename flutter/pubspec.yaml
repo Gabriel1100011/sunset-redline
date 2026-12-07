@@ -1,0 +1,27 @@
+name: sunset_redline
+description: "Sunset Redline — Retro pixelated 2.5D vertical mobile traffic racing game built with Flutter & Flame Engine."
+publish_to: 'none'
+version: 2.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flame: ^1.38.2
+  flame_audio: ^2.12.2
+  audioplayers: ^6.8.1
+  shared_preferences: ^2.5.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: false
+  assets:
+    - assets/audio/
+  shaders:
+    - shaders/crt.frag

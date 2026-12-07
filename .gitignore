@@ -1,5 +1,25 @@
-node_modules
-dist
-dist-single
+# Node / legacy-web
+node_modules/
+dist/
+dist-single/
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+.pub-cache/
+flutter/android/.gradle/
+flutter/android/local.properties
+flutter/android/captures/
+flutter/ios/Pods/
+flutter/ios/.symlinks/
+flutter/ios/Flutter/Flutter.framework
+flutter/ios/Flutter/Flutter.podspec
+flutter/ios/Flutter/ephemeral/
+*.iml
+
+# OS & logs
 .DS_Store
 *.log
